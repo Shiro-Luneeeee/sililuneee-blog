@@ -1,0 +1,7 @@
+---
+const items = [['/about/', '关于'], ['/writing/', '文集'], ['/lab/', '实验'], ['/archive/', '归档'], ['/topics/', '主题'], ['/photos/', '相册'], ['/links/', '友链']];
+---
+<nav class="site-navigation" aria-label="博客导航">
+  <a class="nav-name" href="/">Sililuneee</a>
+  <div>{items.map(([href, label]) => <a href={href} aria-current={Astro.url.pathname === href ? 'page' : undefined}>{label}</a>)}</div>
+</nav>

@@ -1,0 +1,13 @@
+---
+import Page from './Page.astro';
+import Navigation from '../components/Navigation.astro';
+interface Props { title: string; description?: string; }
+const { title, description } = Astro.props;
+---
+<Page title={title} description={description}>
+  <div class="reading-page">
+    <Navigation />
+    <main class="reading-main"><slot /></main>
+    <footer class="reading-footer">© {new Date().getFullYear()} Sililuneee · <a href="/rss.xml">RSS</a></footer>
+  </div>
+</Page>

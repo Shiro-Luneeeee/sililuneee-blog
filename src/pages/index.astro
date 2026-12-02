@@ -1,27 +1,26 @@
 ---
-import '../styles/global.css';
+import Page from '../layouts/Page.astro';
+import Navigation from '../components/Navigation.astro';
+import PostList from '../components/PostList.astro';
+import { publishedPosts } from '../lib/posts';
+const posts = await publishedPosts();
 ---
 
-<!doctype html>
-<html lang="zh-CN">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#b79668" />
-    <meta name="description" content="Sililuneee 的个人网站" />
-    <link rel="canonical" href="https://sililuneee.nexus/" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <title>Sililuneee</title>
-  </head>
-  <body>
+<Page>
+    <a class="skip-link" href="#posts">跳到文章</a>
     <main class="scroll-stage" aria-labelledby="site-name">
       <div class="scene">
         <div class="parchment texture" aria-hidden="true"></div>
         <div class="stone-art" aria-hidden="true"><div class="stone-grain"></div></div>
-        <h1 id="site-name">Sililuneee</h1>
+        <h1 class="cover-title" id="site-name">Sililuneee</h1>
       </div>
+      <section id="posts" class="posts-section" aria-labelledby="posts-title">
+        <div class="posts-paper"><Navigation />
+          <header class="posts-header"><h2 id="posts-title">文章</h2><a href="/rss.xml">RSS</a></header>
+          <PostList posts={posts} />
+          <footer class="home-footer">© {new Date().getFullYear()} Sililuneee</footer>
+        </div>
+      </section>
     </main>
     <script>
       const stage = document.querySelector<HTMLElement>('.scroll-stage');
@@ -49,5 +48,5 @@ import '../styles/global.css';
       reducedMotion.addEventListener('change', scheduleDraw);
       scheduleDraw();
     </script>
-  </body>
-</html>
+  </Page>
+

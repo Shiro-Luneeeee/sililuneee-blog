@@ -1,0 +1,32 @@
+---
+import { render } from 'astro:content';
+import Interior from '../../layouts/Interior.astro';
+import { publishedPosts, postUrl, dateLabel } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await publishedPosts();
+  return posts.map((post, index) => ({
+    params: { id: post.id },
+    props: { post, older: posts[index + 1], newer: posts[index - 1] },
+  }));
+}
+const { post, older, newer } = Astro.props;
+const { Content, headings } = await render(post);
+---
+<Interior title={post.data.title} description={post.data.description || post.data.title}>
+
+      <article>
+        <header class="article-header">
+          <time datetime={dateLabel(post.data.date)}>{dateLabel(post.data.date)}</time>
+          <h1>{post.data.title}</h1>
+          {post.data.tags.length > 0 && <p class="tags">{post.data.tags.join(' / ')}</p>}
+        </header>
+        {headings.filter(h => h.depth === 2).length > 1 && <details class="toc"><summary>目录</summary><ul>{headings.filter(h => h.depth === 2).map(h => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ul></details>}
+        <div class="prose"><Content /></div>
+      </article>
+      <nav class="post-pagination" aria-label="相邻文章">
+        <div>{newer && <a href={postUrl(newer.id)}>← {newer.data.title}</a>}</div>
+        <div>{older && <a href={postUrl(older.id)}>{older.data.title} →</a>}</div>
+      </nav>
+</Interior>
+

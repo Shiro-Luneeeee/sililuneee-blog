@@ -1,0 +1,24 @@
+---
+import { getEntry, render } from 'astro:content';
+import Interior from '../layouts/Interior.astro';
+import PostList from '../components/PostList.astro';
+import { publishedPosts } from '../lib/posts';
+export function getStaticPaths() {
+  return ['about', 'writing', 'lab', 'archive', 'topics', 'photos', 'links'].map(section => ({ params: { section } }));
+}
+const section = Astro.params.section!;
+const titles: Record<string, string> = { about: '关于', writing: '文集', lab: '实验', archive: '归档', topics: '主题', photos: '相册', links: '友链' };
+const posts = await publishedPosts();
+const page = ['about', 'photos', 'links'].includes(section) ? await getEntry('pages', section) : undefined;
+const rendered = page ? await render(page) : undefined;
+const Content = rendered?.Content;
+const years = [...new Set(posts.map(post => post.data.date.getUTCFullYear()))];
+const tags = [...new Set(posts.flatMap(post => post.data.tags))].sort((a, b) => a.localeCompare(b, 'zh-CN'));
+---
+<Interior title={titles[section]}>
+  <header class="section-title"><h1>{titles[section]}</h1></header>
+  {Content && <div class:list={['prose', { 'photo-gallery': section === 'photos' }]}><Content /></div>}
+  {(section === 'writing' || section === 'lab') && <PostList posts={posts.filter(post => post.data.section === section)} />}
+  {section === 'archive' && (years.length ? years.map(year => <section class="archive-year"><h2>{year}</h2><PostList posts={posts.filter(post => post.data.date.getUTCFullYear() === year)} /></section>) : <p class="empty-posts">还没有发布文章。</p>)}
+  {section === 'topics' && (tags.length ? <ul class="topic-list">{tags.map(tag => <li><a href={`/topics/${encodeURIComponent(tag)}/`}>{tag}<span>{posts.filter(post => post.data.tags.includes(tag)).length}</span></a></li>)}</ul> : <p class="empty-posts">发布带标签的文章后，主题会自动出现在这里。</p>)}
+</Interior>

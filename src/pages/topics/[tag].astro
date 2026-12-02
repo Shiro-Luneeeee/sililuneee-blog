@@ -1,0 +1,12 @@
+---
+import Interior from '../../layouts/Interior.astro';
+import PostList from '../../components/PostList.astro';
+import { publishedPosts } from '../../lib/posts';
+export async function getStaticPaths() {
+  const posts = await publishedPosts();
+  const tags = [...new Set(posts.flatMap(post => post.data.tags))];
+  return tags.map(tag => ({ params: { tag }, props: { tag, posts: posts.filter(post => post.data.tags.includes(tag)) } }));
+}
+const { tag, posts } = Astro.props;
+---
+<Interior title={tag}><a href="/topics/">← 主题</a><header class="section-title"><h1>{tag}</h1></header><PostList posts={posts} /></Interior>

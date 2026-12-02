@@ -1,0 +1,13 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { postUrl, dateLabel } from '../lib/posts';
+interface Props { posts: CollectionEntry<'posts'>[]; }
+const { posts } = Astro.props;
+---
+{posts.length === 0 ? <p class="empty-posts">还没有发布文章。</p> : <ol class="post-list">
+  {posts.map(post => <li><a href={postUrl(post.id)}>
+    <time datetime={dateLabel(post.data.date)}>{dateLabel(post.data.date)}</time>
+    <div><h3>{post.data.title}</h3>{post.data.description && <p>{post.data.description}</p>}{post.data.tags.length > 0 && <span class="tags">{post.data.tags.join(' / ')}</span>}</div>
+    <span aria-hidden="true">↗</span>
+  </a></li>)}
+</ol>}
